@@ -66,21 +66,25 @@
       <h2 id="papers">Selected papers</h2>
       <ul class="list">
         <li class="item">
-          <span class="t"><a href="https://arxiv.org/abs/2610.39059">Fate of quantum magic</a></span>
-          <span class="v">With W. Witczak-Krempa and E. S. Sørensen · arXiv:2610.39059 (2026)</span>
-          <span>How to certify magic, the resource behind fault-tolerant quantum computation, in mixed states of many-body systems.</span>
-        </li>
-        <li class="item">
+          <span class="venue">PRL</span>
           <span class="t"><a href="https://arxiv.org/abs/2512.11118">Network-irreducible multiparty entanglement in quantum matter</a></span>
           <span class="v">First author · Physical Review Letters 137, 110204 (2026)</span>
           <span>Entanglement that no network of few-party sources can prepare, and where it appears in quantum many-body systems.</span>
         </li>
         <li class="item">
+          <span class="venue">Nat. Commun.</span>
           <span class="t"><a href="https://arxiv.org/abs/2505.18124">Multiparty entanglement loops in quantum spin liquids</a></span>
           <span class="v">First author · Nature Communications 17, 5650 (2026)</span>
           <span>A map of which groups of spins are genuinely entangled together in quantum spin liquids.</span>
         </li>
         <li class="item">
+          <span class="venue pre">Preprint</span>
+          <span class="t"><a href="https://arxiv.org/abs/2610.39059">Fate of quantum magic</a></span>
+          <span class="v">With W. Witczak-Krempa and E. S. Sørensen · arXiv:2610.39059 (2026)</span>
+          <span>How to certify magic, the resource behind fault-tolerant quantum computation, in mixed states of many-body systems.</span>
+        </li>
+        <li class="item">
+          <span class="venue pre">Preprint</span>
           <span class="t"><a href="https://arxiv.org/abs/2602.04969">Taming multiparty entanglement at measurement-induced phase transitions</a></span>
           <span class="v">First author · arXiv:2602.04969 (2026)</span>
           <span>About 59 million monitored-circuit runs of up to 26 qubits, with genuine multipartite negativity computed by semidefinite programming.</span>
@@ -92,35 +96,36 @@
     <section aria-labelledby="code">
       <h2 id="code">Code</h2>
       <p>Small open-source projects. Each one answers a single question.</p>
-      <ul class="list">
-        <li class="item">
+      <ul class="cards">
+        <li class="item card wide">
+          <span class="venue">Merged upstream</span>
           <span class="t"><a href="https://github.com/cvxgrp/scs/pull/505">SCS convex solver: parallel PSD projection</a></span>
           <span class="q">Can a solver handle many matrix blocks at once?</span>
           <span>I proposed, designed and benchmarked an OpenMP-parallel projection onto many positive semidefinite blocks, motivated by my symmetry-reduced entanglement SDPs. Whole solves run about 3× faster on 4 cores, with results bit-for-bit identical to the serial solver. Merged upstream and shipped in SCS 3.3.2.</span>
           <span class="x"><a href="https://github.com/cvxgrp/scs/pull/505">pull request #505</a><a href="https://github.com/cvxgrp/scs/releases/tag/3.3.2">release 3.3.2</a></span>
         </li>
-        <li class="item">
+        <li class="item card">
           <span class="t"><a href="https://github.com/liukeLyu/multipartite-entanglement-detection-toolkit">medt</a></span>
           <span class="q">Is this quantum state genuinely multipartite entangled, and how much?</span>
           <span>A Python toolkit that brings detection methods scattered across many papers into one place, for small benchmark states and for reduced density matrices of many-body systems.</span>
         </li>
-        <li class="item">
+        <li class="item card">
           <span class="t"><a href="https://github.com/liukeLyu/dmrg-from-scratch">dmrg-from-scratch</a></span>
           <span class="q">How does DMRG really work, and when would a quantum computer do better?</span>
           <span>DMRG written from scratch in short NumPy, checked against exact answers, then used on molecules, two-dimensional magnets and the Hubbard model.</span>
         </li>
-        <li class="item">
+        <li class="item card">
           <span class="t"><a href="https://github.com/liukeLyu/mipt-sim">mipt-sim</a></span>
           <span class="q">What happens to entanglement when measurements compete with gates?</span>
           <span>A small NumPy simulator of the measurement-induced phase transition in random circuits.</span>
         </li>
-        <li class="item">
+        <li class="item card">
           <span class="t"><a href="https://liukelyu.github.io/toric-code-playground/">toric-code-playground</a></span>
           <span class="q">What do anyons, braiding and fusion look like when you apply the gates yourself?</span>
           <span>An interactive toric code in the browser, with guided missions and a Python package behind it.</span>
           <span class="x"><a href="https://liukelyu.github.io/toric-code-playground/">play in your browser</a><a href="https://github.com/liukeLyu/toric-code-playground">source</a></span>
         </li>
-        <li class="item">
+        <li class="item card">
           <span class="t"><a href="https://github.com/liukeLyu/clustercert">clustercert</a></span>
           <span class="q">Is this bond list really the periodic lattice cluster it claims to be?</span>
           <span>Certifies exact-diagonalization clusters from their edge list alone and returns their symmetries and momentum sectors.</span>
