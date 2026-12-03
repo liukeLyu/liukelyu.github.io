@@ -82,11 +82,14 @@
   }
   .ineq i { font-style: italic; }
   .ineq .ss { display: inline-flex; flex-direction: column; font-size: 0.62em; line-height: 1.05; vertical-align: 0.8em; margin-left: 0.08em; }
-  .feature svg { width: 100%; height: auto; max-width: 150px; justify-self: center; }
-  .feature svg .node { fill: var(--paper); stroke: var(--accent); stroke-width: 2; }
-  .feature svg .lbl { fill: var(--ink); font-family: var(--font-display); font-size: 17px; font-weight: 600; }
-  .feature svg .bond { stroke: var(--accent); stroke-width: 3; fill: none; }
-  .feature svg .bond.weak { stroke-dasharray: 4 5; stroke-width: 2; }
+  .fig { display: grid; gap: 0.6rem; justify-items: center; width: 100%; max-width: 160px; justify-self: center; }
+  .fig svg { width: 100%; height: auto; max-width: 150px; }
+  .fig svg .node { fill: var(--paper); stroke: var(--accent); stroke-width: 2; }
+  .fig svg .lbl { fill: var(--ink); font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+  .fig svg .bond { stroke: var(--accent); stroke-linecap: round; fill: none; transition: stroke-width 0.08s, opacity 0.08s; }
+  .fig label { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); text-align: center; line-height: 1.3; }
+  .fig input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+  .fig output { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink); text-align: center; line-height: 1.35; }
   .feature .meta { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-top: 0.75rem; }
 
   /* Lists of papers and code */
@@ -108,7 +111,7 @@
     .photo { width: 120px; height: 120px; }
     .links { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
     .feature { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; }
-    .feature svg { grid-row: 1; max-width: 120px; }
+    .fig { grid-row: 1; }
   }
 </style>
 
@@ -145,9 +148,10 @@
           <p class="ineq" aria-label="N squared of A B plus N squared of A C is at most N squared of A versus B C"><i>N</i><span class="ss"><span>2</span><span><i>AB</i></span></span> + <i>N</i><span class="ss"><span>2</span><span><i>AC</i></span></span> ≤ <i>N</i><span class="ss"><span>2</span><span><i>A</i>|<i>BC</i></span></span></p>
           <p class="meta">L. Lyu · arXiv:2611.40361 (2026) · sole author</p>
         </div>
-        <svg viewBox="0 0 150 140" role="img" aria-label="Three parties A, B and C; A shares a strong bond with B and a weak one with C">
-          <line class="bond" x1="75" y1="28" x2="28" y2="110"/>
-          <line class="bond weak" x1="75" y1="28" x2="122" y2="110"/>
+        <div class="fig">
+        <svg viewBox="0 0 150 140" role="img" aria-label="Three parties A, B and C; the thickness of each bond shows how entangled A is with B and with C">
+          <line class="bond" id="bond-ab" x1="75" y1="28" x2="28" y2="110" stroke-width="5.5" opacity="0.78"/>
+          <line class="bond" id="bond-ac" x1="75" y1="28" x2="122" y2="110" stroke-width="2.5" opacity="0.34"/>
           <circle class="node" cx="75" cy="28" r="19"/>
           <circle class="node" cx="28" cy="110" r="19"/>
           <circle class="node" cx="122" cy="110" r="19"/>
@@ -155,6 +159,10 @@
           <text class="lbl" x="28" y="116" text-anchor="middle">B</text>
           <text class="lbl" x="122" y="116" text-anchor="middle">C</text>
         </svg>
+          <label for="ent-ab">Entangle A with B</label>
+          <input type="range" id="ent-ab" min="0" max="100" value="75" aria-describedby="ent-out">
+          <output id="ent-out" for="ent-ab">A–B 75% · A–C ≤ 25%</output>
+        </div>
       </div>
     </section>
 
@@ -227,5 +235,29 @@
 
   <footer>Last updated December 2026.</footer>
 </div>
+<script>
+  // Monogamy picture: A's total budget is N²(A|BC). Whatever share goes to B (the slider),
+  // at most the rest can go to C. Bond thickness and opacity show each share.
+  (() => {
+    const slider = document.getElementById("ent-ab");
+    const out = document.getElementById("ent-out");
+    const ab = document.getElementById("bond-ab");
+    const ac = document.getElementById("bond-ac");
+    const draw = (bond, v) => {
+      bond.setAttribute("stroke-width", (1 + 6 * v).toFixed(2));
+      bond.setAttribute("opacity", (0.12 + 0.88 * v).toFixed(2));
+    };
+    const update = () => {
+      const x = slider.value / 100;
+      draw(ab, x);
+      draw(ac, 1 - x);
+      const text = `A–B ${slider.value}% · A–C ≤ ${100 - slider.value}%`;
+      out.textContent = text;
+      slider.setAttribute("aria-valuetext", text);
+    };
+    slider.addEventListener("input", update);
+    update();
+  })();
+</script>
 </body>
 </html>
