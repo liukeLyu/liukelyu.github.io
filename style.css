@@ -104,6 +104,5 @@
   }
 
   /* Publications page */
-  .year { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0 -0.4rem; }
   .item .v b { color: var(--ink); font-weight: 600; }
   .links a[aria-current="page"] { color: var(--ink); text-decoration: underline; }
