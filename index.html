@@ -70,7 +70,7 @@
           <p class="meta">L. Lyu · arXiv:2612.13849 (2026)</p>
         </div>
         <div class="fig">
-        <svg viewBox="0 0 150 150" role="img" aria-label="Twelve qubits on a ring; shaded arcs group them into the smallest cats needed to build the noisy GHZ state">
+        <svg viewBox="0 0 150 150" role="img" aria-label="Twelve qubits grouped into cats; each cat is a block of entangled qubits, and the largest cat is the entanglement depth">
           <g id="cat-blocks"></g>
           <g id="cat-nodes"></g>
         </svg>
@@ -199,51 +199,67 @@
 <script>
   // Noisy GHZ on N = 12 qubits: F|GHZ><GHZ| mixed with white noise. Depth = smallest k with
   // GHZ weight x <= x*(12, k), the exact thresholds of arXiv:2612.13849 (k = 1..11); above x*(12, 11), depth 12.
-  // The ring groups qubits into one partition with largest block = depth (an illustration of the recipe).
+  // Each block of one partition with largest block = depth is drawn as a cat, sized by its qubits
+  // (one illustrative recipe; the optimal one mixes several).
   (() => {
-    const N = 12, cx = 75, cy = 75, R = 56, NS = "http://www.w3.org/2000/svg";
+    const N = 12, W = 150, NS = "http://www.w3.org/2000/svg";
     const xstar = [1/2049, 11/2059, 33/1057, 231/2279, 1133/7277, 2519/8663,
                    1419/3467, 1749/3797, 1969/4017, 2035/4083, 2047/4095];
     const logMin = -3.5;  // slider runs over log10(fidelity) from -3.5 to 0
     const slider = document.getElementById("ghz-f");
     const out = document.getElementById("ghz-out");
-    const blocks = document.getElementById("cat-blocks");
-    const nodes = document.getElementById("cat-nodes");
-    const pt = i => {
-      const a = -Math.PI / 2 + (2 * Math.PI * i) / N;
-      return [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+    const cats = document.getElementById("cat-blocks");
+    const qubits = document.getElementById("cat-nodes");
+    const el = (tag, attrs, parent) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, typeof v === "number" ? v.toFixed(2) : v);
+      parent.appendChild(e);
+      return e;
     };
-    for (let i = 0; i < N; i++) {
-      const c = document.createElementNS(NS, "circle");
-      const [x, y] = pt(i);
-      c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 7);
-      c.setAttribute("class", "node");
-      nodes.appendChild(c);
-    }
+    const clear = g => { while (g.firstChild) g.removeChild(g.firstChild); };
     const depth = F => {
       const x = (F - 2 ** -N) / (1 - 2 ** -N);
       const k = xstar.findIndex(t => x <= t);
       return k === -1 ? N : k + 1;
     };
+    // Qubit positions inside a head of radius r centred at (cx, cy)
+    const spots = (m, cx, cy, r) => {
+      if (m === 1) return [[cx, cy]];
+      const rings = m <= 6 ? [[m, 0.5]] : [[Math.floor(m / 3), 0.27], [m - Math.floor(m / 3), 0.63]];
+      const pts = [];
+      for (const [n, f] of rings)
+        for (let i = 0; i < n; i++) {
+          const a = -Math.PI / 2 + (2 * Math.PI * (i + (f < 0.3 ? 0.5 : 0))) / n;
+          pts.push([cx + f * r * Math.cos(a), cy + f * r * Math.sin(a)]);
+        }
+      return pts;
+    };
     const draw = k => {
-      while (blocks.firstChild) blocks.removeChild(blocks.firstChild);
-      if (k === N) {
-        const c = document.createElementNS(NS, "circle");
-        c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", R);
-        c.setAttribute("class", "cat");
-        blocks.appendChild(c);
-        return;
-      }
-      for (let start = 0; start < N; start += k) {
-        const end = Math.min(start + k, N) - 1;
-        if (end === start) continue;  // a single qubit is not a cat
-        const [x0, y0] = pt(start), [x1, y1] = pt(end);
-        const large = (end - start) * 360 / N > 180 ? 1 : 0;
-        const path = document.createElementNS(NS, "path");
-        path.setAttribute("d", `M${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 ${large} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`);
-        path.setAttribute("class", "cat");
-        blocks.appendChild(path);
-      }
+      clear(cats); clear(qubits);
+      const sizes = [];
+      for (let left = N; left > 0; left -= k) sizes.push(Math.min(k, left));
+      const nb = sizes.length;
+      const cols = Math.ceil(Math.sqrt(nb)), rows = Math.ceil(nb / cols);
+      const cw = W / cols, ch = W / rows;
+      // one scale for all cats, so a cat of 7 is visibly bigger than a cat of 5
+      const scale = Math.min(13.9, ...sizes.map(m => 0.38 * Math.min(cw, ch) / Math.sqrt(m)));
+      sizes.forEach((m, j) => {
+        const row = Math.floor(j / cols);
+        const inRow = Math.min(cols, nb - row * cols);  // centre a short last row
+        const col = (j % cols) + (cols - inRow) / 2;
+        const cx = cw * (col + 0.5), cy = ch * (row + 0.5) + 0.12 * Math.min(cw, ch);
+        const r = scale * Math.sqrt(m);
+        if (m > 1) {
+          const g = el("g", { class: "cat" }, cats);
+          el("circle", { cx, cy, r }, g);
+          for (const sgn of [-1, 1]) {
+            const P = (fx, fy) => `${(cx + sgn * fx * r).toFixed(2)},${(cy + fy * r).toFixed(2)}`;
+            el("path", { d: `M${P(0.92, -0.32)} L${P(0.78, -1.28)} L${P(0.2, -0.95)} Z` }, g);
+          }
+        }
+        const dot = m > 1 ? Math.max(2.6, Math.min(5, 0.14 * r)) : 4;
+        for (const [x, y] of spots(m, cx, cy, r)) el("circle", { cx: x, cy: y, r: dot, class: "node" }, qubits);
+      });
     };
     const update = () => {
       const F = 10 ** (logMin * (1 - slider.value / 1000));

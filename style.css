@@ -131,6 +131,6 @@
   /* Publications page */
   .item .v b { color: var(--ink); font-weight: 600; }
   .links a[aria-current="page"] { color: var(--ink); text-decoration: underline; }
-  .fig svg .cat { fill: none; stroke: var(--accent); stroke-width: 20; stroke-linecap: round; opacity: 0.35; }
+  .fig svg .cat { fill: var(--accent); opacity: 0.22; }
   .feature + .feature { margin-top: 1.25rem; }
   .feature p + p { margin-top: 0.7rem; }
