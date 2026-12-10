@@ -37,7 +37,7 @@
     </section>
 
     <section aria-labelledby="featured">
-      <h2 id="featured">Featured result</h2>
+      <h2 id="featured">Featured results</h2>
       <div class="feature">
         <div>
           <h3><a href="https://arxiv.org/abs/2611.40361">Quantum negativity is monogamous</a></h3>
@@ -59,6 +59,24 @@
           <label for="ent-ab">Entangle A with B</label>
           <input type="range" id="ent-ab" min="0" max="100" value="75" aria-describedby="ent-out">
           <output id="ent-out" for="ent-ab">A–B 75% · A–C ≤ 25%</output>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div>
+          <h3><a href="https://arxiv.org/abs/2612.13849">How big is the cat in a noisy GHZ state?</a></h3>
+          <p>A GHZ state is a Schrödinger cat made of qubits: all of them up and all of them down at the same time. Quantum computers now prepare such cats of a hundred qubits, but noise turns them into mixtures. The question becomes how large a cat you still need to build the noisy state. That size is the entanglement depth.</p>
+          <p>I found the depth exactly, for every number of qubits and any amount of white noise, together with a measurement that certifies it. On published data from a 100-qubit GHZ state at fidelity 0.07, where fidelity certifies no entanglement across all qubits, it certifies a cat of at least 29.</p>
+          <p class="meta">L. Lyu · arXiv:2612.13849 (2026)</p>
+        </div>
+        <div class="fig">
+        <svg viewBox="0 0 150 150" role="img" aria-label="Twelve qubits on a ring; shaded arcs group them into the smallest cats needed to build the noisy GHZ state">
+          <g id="cat-blocks"></g>
+          <g id="cat-nodes"></g>
+        </svg>
+          <label for="ghz-f">GHZ fidelity, 12 qubits</label>
+          <input type="range" id="ghz-f" min="0" max="1000" value="857" aria-describedby="ghz-out">
+          <output id="ghz-out" for="ghz-f">Fidelity 0.30 · cat of 7</output>
         </div>
       </div>
     </section>
@@ -173,6 +191,70 @@
       const text = `A–B ${slider.value}% · A–C ≤ ${100 - slider.value}%`;
       out.textContent = text;
       slider.setAttribute("aria-valuetext", text);
+    };
+    slider.addEventListener("input", update);
+    update();
+  })();
+</script>
+<script>
+  // Noisy GHZ on N = 12 qubits: F|GHZ><GHZ| mixed with white noise. Depth = smallest k with
+  // GHZ weight x <= x*(12, k), the exact thresholds of arXiv:2612.13849 (k = 1..11); above x*(12, 11), depth 12.
+  // The ring groups qubits into one partition with largest block = depth (an illustration of the recipe).
+  (() => {
+    const N = 12, cx = 75, cy = 75, R = 56, NS = "http://www.w3.org/2000/svg";
+    const xstar = [1/2049, 11/2059, 33/1057, 231/2279, 1133/7277, 2519/8663,
+                   1419/3467, 1749/3797, 1969/4017, 2035/4083, 2047/4095];
+    const logMin = -3.5;  // slider runs over log10(fidelity) from -3.5 to 0
+    const slider = document.getElementById("ghz-f");
+    const out = document.getElementById("ghz-out");
+    const blocks = document.getElementById("cat-blocks");
+    const nodes = document.getElementById("cat-nodes");
+    const pt = i => {
+      const a = -Math.PI / 2 + (2 * Math.PI * i) / N;
+      return [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+    };
+    for (let i = 0; i < N; i++) {
+      const c = document.createElementNS(NS, "circle");
+      const [x, y] = pt(i);
+      c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 7);
+      c.setAttribute("class", "node");
+      nodes.appendChild(c);
+    }
+    const depth = F => {
+      const x = (F - 2 ** -N) / (1 - 2 ** -N);
+      const k = xstar.findIndex(t => x <= t);
+      return k === -1 ? N : k + 1;
+    };
+    const draw = k => {
+      while (blocks.firstChild) blocks.removeChild(blocks.firstChild);
+      if (k === N) {
+        const c = document.createElementNS(NS, "circle");
+        c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", R);
+        c.setAttribute("class", "cat");
+        blocks.appendChild(c);
+        return;
+      }
+      for (let start = 0; start < N; start += k) {
+        const end = Math.min(start + k, N) - 1;
+        if (end === start) continue;  // a single qubit is not a cat
+        const [x0, y0] = pt(start), [x1, y1] = pt(end);
+        const large = (end - start) * 360 / N > 180 ? 1 : 0;
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", `M${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 ${large} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`);
+        path.setAttribute("class", "cat");
+        blocks.appendChild(path);
+      }
+    };
+    const update = () => {
+      const F = 10 ** (logMin * (1 - slider.value / 1000));
+      const k = depth(F);
+      const f = F >= 0.1 ? F.toFixed(2) : F >= 0.01 ? F.toFixed(3) : F.toFixed(4);
+      const text = k === 1 ? `Fidelity ${f} · no cat: not entangled`
+                 : k === N ? `Fidelity ${f} · one cat of all ${N}`
+                 : `Fidelity ${f} · cat of ${k}`;
+      out.textContent = text;
+      slider.setAttribute("aria-valuetext", text);
+      draw(k);
     };
     slider.addEventListener("input", update);
     update();
